@@ -1,7 +1,6 @@
 :root {
   color-scheme: dark;
   --bg: #070b16;
-  --bg-2: #0f1830;
   --card: rgba(15, 23, 42, 0.68);
   --card-border: rgba(166, 189, 255, 0.2);
   --text: #eef3ff;
@@ -135,8 +134,36 @@ h1 {
   font-weight: 600;
 }
 
-.stat-tile strong {
-  font-size: 1rem;
+.tab-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  padding: 0.6rem;
+}
+
+.tab-btn {
+  border-radius: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(166, 189, 255, 0.2);
+  background: rgba(12, 19, 36, 0.72);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.tab-btn.active {
+  color: #fff;
+  border-color: rgba(125, 161, 255, 0.65);
+  background: linear-gradient(130deg, rgba(123, 126, 255, 0.55), rgba(49, 212, 255, 0.35));
+}
+
+.tab-panel {
+  display: none;
+  gap: 1rem;
+}
+
+.tab-panel.active {
+  display: grid;
+  animation: fade-in 260ms ease;
 }
 
 .section-heading {
@@ -197,11 +224,6 @@ button {
 button:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 26px rgba(49, 212, 255, 0.26);
-  filter: saturate(1.05);
-}
-
-button:active {
-  transform: translateY(0);
 }
 
 button:disabled {
@@ -239,18 +261,10 @@ button:disabled {
   gap: 1rem;
 }
 
-.item-title {
-  font-size: 1rem;
-}
-
 .item-meta {
   color: var(--muted);
   margin-top: 0.25rem;
   font-size: 0.9rem;
-}
-
-.action-btn {
-  white-space: nowrap;
 }
 
 .action-btn.accent {
@@ -325,15 +339,14 @@ button:disabled {
 @media (min-width: 760px) {
   .app-shell {
     padding: 1.6rem;
-    gap: 1.2rem;
   }
 
   .grid-form {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: end;
   }
 
-  #wishForm {
+  .wish-grid {
     grid-template-columns: 1fr 1fr auto;
   }
 

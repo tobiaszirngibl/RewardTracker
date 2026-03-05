@@ -41,71 +41,84 @@
         </div>
       </header>
 
-      <section class="card" aria-labelledby="activityTitle">
-        <div class="section-heading">
-          <h2 id="activityTitle">Neue Aktivität</h2>
-        </div>
-        <form id="activityForm" class="grid-form">
-          <label>
-            Name
-            <input required name="title" type="text" placeholder="z. B. 20 Kniebeugen" />
-          </label>
-          <label>
-            Kategorie
-            <select required name="category">
-              <option value="sport">Sport</option>
-              <option value="haushalt">Haushalt</option>
-              <option value="lernen">Lernen</option>
-              <option value="gesundheit">Gesundheit</option>
-              <option value="sonstiges">Sonstiges</option>
-            </select>
-          </label>
-          <label>
-            Belohnung (€)
-            <input
-              required
-              name="reward"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0.50"
-            />
-          </label>
-          <button type="submit">+ Aktivität speichern</button>
-        </form>
+      <nav class="tab-nav card" aria-label="Bereiche">
+        <button class="tab-btn active" data-tab="activities" type="button">Aktivitäten</button>
+        <button class="tab-btn" data-tab="wishes" type="button">Wünsche</button>
+      </nav>
+
+      <section class="tab-panel active" data-panel="activities">
+        <section class="card" aria-labelledby="activityTitle">
+          <div class="section-heading">
+            <h2 id="activityTitle">Neue Aktivität</h2>
+          </div>
+          <form id="activityForm" class="grid-form">
+            <label>
+              Aktivität
+              <input required name="title" type="text" placeholder="z. B. Liegestütze" />
+            </label>
+            <label>
+              Anzahl
+              <input required name="quantity" type="number" min="1" step="1" placeholder="30" />
+            </label>
+            <label>
+              Kategorie
+              <select required name="category">
+                <option value="sport">Sport</option>
+                <option value="haushalt">Haushalt</option>
+                <option value="lernen">Lernen</option>
+                <option value="gesundheit">Gesundheit</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+            </label>
+            <label>
+              Belohnung (€)
+              <input
+                required
+                name="reward"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="0.50"
+              />
+            </label>
+            <button type="submit">+ Aktivität speichern</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="overviewTitle">
+          <div class="section-heading">
+            <h2 id="overviewTitle">Aktivitäten nach Kategorie</h2>
+            <small>„Erledigt“ = Reward + Task wird entfernt.</small>
+          </div>
+          <div id="activityOverview" class="stack"></div>
+        </section>
       </section>
 
-      <section class="card" aria-labelledby="wishTitle">
-        <div class="section-heading">
-          <h2 id="wishTitle">Neuen Wunsch anlegen</h2>
-        </div>
-        <form id="wishForm" class="grid-form">
-          <label>
-            Wunsch
-            <input required name="title" type="text" placeholder="z. B. Neues Buch" />
-          </label>
-          <label>
-            Kosten (€)
-            <input required name="cost" type="number" step="0.01" min="0" placeholder="9.99" />
-          </label>
-          <button type="submit">+ Wunsch speichern</button>
-        </form>
-      </section>
+      <section class="tab-panel" data-panel="wishes">
+        <section class="card" aria-labelledby="wishTitle">
+          <div class="section-heading">
+            <h2 id="wishTitle">Neuen Wunsch anlegen</h2>
+          </div>
+          <form id="wishForm" class="grid-form wish-grid">
+            <label>
+              Wunsch
+              <input required name="title" type="text" placeholder="z. B. Neues Buch" />
+            </label>
+            <label>
+              Kosten (€)
+              <input required name="cost" type="number" step="0.01" min="0" placeholder="9.99" />
+            </label>
+            <button type="submit">+ Wunsch speichern</button>
+          </form>
+        </section>
 
-      <section class="card" aria-labelledby="overviewTitle">
-        <div class="section-heading">
-          <h2 id="overviewTitle">Aktivitäten nach Kategorie</h2>
-          <small>„Erledigt“ = sofort Reward aufs Budget.</small>
-        </div>
-        <div id="activityOverview" class="stack"></div>
-      </section>
-
-      <section class="card" aria-labelledby="wishOverviewTitle">
-        <div class="section-heading">
-          <h2 id="wishOverviewTitle">Wunschliste</h2>
-          <small>Einlösen sobald dein Budget reicht.</small>
-        </div>
-        <div id="wishOverview" class="stack"></div>
+        <section class="card" aria-labelledby="wishOverviewTitle">
+          <div class="section-heading">
+            <h2 id="wishOverviewTitle">Wunschliste</h2>
+            <small>Einlösen sobald dein Budget reicht.</small>
+          </div>
+          <div id="wishOverview" class="stack"></div>
+        </section>
       </section>
     </main>
 

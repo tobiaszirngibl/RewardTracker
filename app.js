@@ -9,14 +9,17 @@ const activityCountDisplay = document.querySelector("#activityCountDisplay");
 const wishCountDisplay = document.querySelector("#wishCountDisplay");
 const toast = document.querySelector("#toast");
 
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabPanels = document.querySelectorAll(".tab-panel");
+
 const activityItemTemplate = document.querySelector("#activityItemTemplate");
 const wishItemTemplate = document.querySelector("#wishItemTemplate");
 
 const initialState = {
   budget: 0,
   activities: [
-    { id: crypto.randomUUID(), title: "10 Liegestütze", category: "sport", reward: 0.5 },
-    { id: crypto.randomUUID(), title: "15 Minuten Lernen", category: "lernen", reward: 1.0 },
+    { id: crypto.randomUUID(), title: "Liegestütze", quantity: 10, category: "sport", reward: 0.5 },
+    { id: crypto.randomUUID(), title: "Minuten Lernen", quantity: 15, category: "lernen", reward: 1.0 },
   ],
   wishes: [{ id: crypto.randomUUID(), title: "Kinoabend", cost: 12.0 }],
 };
@@ -34,7 +37,12 @@ function loadState() {
     const parsed = JSON.parse(raw);
     return {
       budget: Number(parsed.budget) || 0,
-      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+      activities: Array.isArray(parsed.activities)
+        ? parsed.activities.map((item) => ({
+            ...item,
+            quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
+          }))
+        : [],
       wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
     };
   } catch {
@@ -69,9 +77,10 @@ function completeActivity(activityId) {
   }
 
   state.budget += Number(activity.reward);
+  state.activities = state.activities.filter((item) => item.id !== activityId);
   persist();
   render();
-  showToast(`+ ${formatEuro(activity.reward)} gesammelt`);
+  showToast(`+ ${formatEuro(activity.reward)} gesammelt, Task entfernt`);
 }
 
 function redeemWish(wishId) {
@@ -94,7 +103,7 @@ function redeemWish(wishId) {
 function renderActivities() {
   activityOverview.innerHTML = "";
   if (state.activities.length === 0) {
-    activityOverview.innerHTML = '<p class="empty-hint">Noch keine Aktivitäten vorhanden.</p>';
+    activityOverview.innerHTML = '<p class="empty-hint">Keine offenen Aktivitäten mehr. Stark! 💪</p>';
     return;
   }
 
@@ -119,7 +128,7 @@ function renderActivities() {
       const itemMeta = fragment.querySelector(".item-meta");
       const button = fragment.querySelector("button");
 
-      itemTitle.textContent = activity.title;
+      itemTitle.textContent = `${activity.quantity} ${activity.title}`;
       itemMeta.textContent = `Belohnung: ${formatEuro(activity.reward)}`;
       button.addEventListener("click", () => completeActivity(activity.id));
 
@@ -156,6 +165,16 @@ function renderWishes() {
   });
 }
 
+function switchTab(tabName) {
+  tabButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.tab === tabName);
+  });
+
+  tabPanels.forEach((panel) => {
+    panel.classList.toggle("active", panel.dataset.panel === tabName);
+  });
+}
+
 function render() {
   budgetDisplay.textContent = formatEuro(state.budget);
   activityCountDisplay.textContent = String(state.activities.length);
@@ -171,11 +190,12 @@ activityForm.addEventListener("submit", (event) => {
   const newActivity = {
     id: crypto.randomUUID(),
     title: String(formData.get("title") || "").trim(),
+    quantity: Number(formData.get("quantity") || 1),
     category: String(formData.get("category") || "sonstiges"),
     reward: Number(formData.get("reward") || 0),
   };
 
-  if (!newActivity.title || newActivity.reward < 0) {
+  if (!newActivity.title || newActivity.reward < 0 || newActivity.quantity < 1) {
     return;
   }
 
@@ -205,6 +225,12 @@ wishForm.addEventListener("submit", (event) => {
   persist();
   render();
   showToast("Wunsch gespeichert");
+});
+
+tabButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    switchTab(button.dataset.tab);
+  });
 });
 
 render();
