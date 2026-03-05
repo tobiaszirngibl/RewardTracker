@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reward Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="noise-layer"></div>
+
+    <main class="app-shell">
+      <header class="hero card">
+        <p class="eyebrow">Reward Tracker</p>
+        <h1>Level up dein Alltag ✨</h1>
+        <p>
+          Erledige Aktivitäten, sammle Euro-Rewards und gönn dir deine Wünsche – alles mobile-first.
+        </p>
+
+        <div class="hero-stats">
+          <article class="stat-tile">
+            <span>Budget</span>
+            <strong id="budgetDisplay">0,00 €</strong>
+          </article>
+          <article class="stat-tile">
+            <span>Aktivitäten</span>
+            <strong id="activityCountDisplay">0</strong>
+          </article>
+          <article class="stat-tile">
+            <span>Wünsche</span>
+            <strong id="wishCountDisplay">0</strong>
+          </article>
+        </div>
+      </header>
+
+      <nav class="tab-nav card" aria-label="Bereiche">
+        <button class="tab-btn active" data-tab="activities" type="button">Aktivitäten</button>
+        <button class="tab-btn" data-tab="wishes" type="button">Wünsche</button>
+      </nav>
+
+      <section class="tab-panel active" data-panel="activities">
+        <section class="card" aria-labelledby="activityTitle">
+          <div class="section-heading">
+            <h2 id="activityTitle">Neue Aktivität</h2>
+          </div>
+          <form id="activityForm" class="grid-form">
+            <label>
+              Aktivität
+              <input required name="title" type="text" placeholder="z. B. Liegestütze" />
+            </label>
+            <label>
+              Anzahl
+              <input required name="quantity" type="number" min="1" step="1" placeholder="30" />
+            </label>
+            <label>
+              Kategorie
+              <select required name="category">
+                <option value="sport">Sport</option>
+                <option value="haushalt">Haushalt</option>
+                <option value="lernen">Lernen</option>
+                <option value="gesundheit">Gesundheit</option>
+                <option value="sonstiges">Sonstiges</option>
+              </select>
+            </label>
+            <label>
+              Belohnung (€)
+              <input
+                required
+                name="reward"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="0.50"
+              />
+            </label>
+            <button type="submit">+ Aktivität speichern</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="overviewTitle">
+          <div class="section-heading">
+            <h2 id="overviewTitle">Aktivitäten nach Kategorie</h2>
+            <small>Slider für Teilfortschritt (z. B. 3/10) mit anteiligem Reward.</small>
+          </div>
+          <div id="activityOverview" class="stack"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="wishes">
+        <section class="card" aria-labelledby="wishTitle">
+          <div class="section-heading">
+            <h2 id="wishTitle">Neuen Wunsch anlegen</h2>
+          </div>
+          <form id="wishForm" class="grid-form wish-grid">
+            <label>
+              Wunsch
+              <input required name="title" type="text" placeholder="z. B. Neues Buch" />
+            </label>
+            <label>
+              Kosten (€)
+              <input required name="cost" type="number" step="0.01" min="0" placeholder="9.99" />
+            </label>
+            <button type="submit">+ Wunsch speichern</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="wishOverviewTitle">
+          <div class="section-heading">
+            <h2 id="wishOverviewTitle">Wunschliste</h2>
+            <small>Einlösen sobald dein Budget reicht.</small>
+          </div>
+          <div id="wishOverview" class="stack"></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <template id="activityItemTemplate">
+      <article class="item-row fade-in">
+        <div class="item-content">
+          <h3 class="item-title"></h3>
+          <p class="item-meta"></p>
+          <div class="progress-wrap">
+            <input class="progress-slider" type="range" min="0" max="1" step="1" value="0" />
+            <span class="progress-label">0 / 0</span>
+          </div>
+        </div>
+        <button class="accent action-btn">Fortschritt buchen</button>
+      </article>
+    </template>
+
+    <template id="wishItemTemplate">
+      <article class="item-row fade-in">
+        <div>
+          <h3 class="item-title"></h3>
+          <p class="item-meta"></p>
+        </div>
+        <button class="action-btn">Einlösen</button>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
