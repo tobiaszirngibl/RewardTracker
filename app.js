@@ -18,8 +18,22 @@ const wishItemTemplate = document.querySelector("#wishItemTemplate");
 const initialState = {
   budget: 0,
   activities: [
-    { id: crypto.randomUUID(), title: "Liegestütze", quantity: 10, category: "sport", reward: 0.5 },
-    { id: crypto.randomUUID(), title: "Minuten Lernen", quantity: 15, category: "lernen", reward: 1.0 },
+    {
+      id: crypto.randomUUID(),
+      title: "Liegestütze",
+      quantity: 10,
+      completed: 0,
+      category: "sport",
+      reward: 0.5,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: "Minuten Lernen",
+      quantity: 15,
+      completed: 0,
+      category: "lernen",
+      reward: 1.0,
+    },
   ],
   wishes: [{ id: crypto.randomUUID(), title: "Kinoabend", cost: 12.0 }],
 };
@@ -38,10 +52,15 @@ function loadState() {
     return {
       budget: Number(parsed.budget) || 0,
       activities: Array.isArray(parsed.activities)
-        ? parsed.activities.map((item) => ({
-            ...item,
-            quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
-          }))
+        ? parsed.activities.map((item) => {
+            const quantity = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
+            const completed = Math.min(Math.max(Number(item.completed) || 0, 0), quantity);
+            return {
+              ...item,
+              quantity,
+              completed,
+            };
+          })
         : [],
       wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [],
     };
@@ -70,17 +89,33 @@ function showToast(message) {
   }, 1600);
 }
 
-function completeActivity(activityId) {
+function updateActivityProgress(activityId, nextCompleted) {
   const activity = state.activities.find((item) => item.id === activityId);
   if (!activity) {
     return;
   }
 
-  state.budget += Number(activity.reward);
-  state.activities = state.activities.filter((item) => item.id !== activityId);
+  const boundedNext = Math.min(Math.max(Number(nextCompleted) || 0, activity.completed), activity.quantity);
+  const progressDelta = boundedNext - activity.completed;
+  if (progressDelta <= 0) {
+    showToast("Wähle einen höheren Fortschritt im Slider");
+    return;
+  }
+
+  const partialReward = (progressDelta / activity.quantity) * Number(activity.reward);
+  state.budget += partialReward;
+  activity.completed = boundedNext;
+
+  const isComplete = activity.completed >= activity.quantity;
+  if (isComplete) {
+    state.activities = state.activities.filter((item) => item.id !== activityId);
+    showToast(`✅ Task fertig! +${formatEuro(partialReward)} & entfernt`);
+  } else {
+    showToast(`+${formatEuro(partialReward)} für ${activity.completed}/${activity.quantity}`);
+  }
+
   persist();
   render();
-  showToast(`+ ${formatEuro(activity.reward)} gesammelt, Task entfernt`);
 }
 
 function redeemWish(wishId) {
@@ -126,11 +161,23 @@ function renderActivities() {
       const fragment = activityItemTemplate.content.cloneNode(true);
       const itemTitle = fragment.querySelector(".item-title");
       const itemMeta = fragment.querySelector(".item-meta");
+      const progressLabel = fragment.querySelector(".progress-label");
+      const slider = fragment.querySelector(".progress-slider");
       const button = fragment.querySelector("button");
 
       itemTitle.textContent = `${activity.quantity} ${activity.title}`;
-      itemMeta.textContent = `Belohnung: ${formatEuro(activity.reward)}`;
-      button.addEventListener("click", () => completeActivity(activity.id));
+      itemMeta.textContent = `Gesamt-Belohnung: ${formatEuro(activity.reward)}`;
+
+      slider.min = String(activity.completed);
+      slider.max = String(activity.quantity);
+      slider.value = String(activity.completed);
+      progressLabel.textContent = `${activity.completed} / ${activity.quantity}`;
+
+      slider.addEventListener("input", () => {
+        progressLabel.textContent = `${slider.value} / ${activity.quantity}`;
+      });
+
+      button.addEventListener("click", () => updateActivityProgress(activity.id, Number(slider.value)));
 
       categoryWrap.append(fragment);
     });
@@ -191,6 +238,7 @@ activityForm.addEventListener("submit", (event) => {
     id: crypto.randomUUID(),
     title: String(formData.get("title") || "").trim(),
     quantity: Number(formData.get("quantity") || 1),
+    completed: 0,
     category: String(formData.get("category") || "sonstiges"),
     reward: Number(formData.get("reward") || 0),
   };

@@ -267,6 +267,34 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+
+.item-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.progress-wrap {
+  margin-top: 0.55rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.progress-slider {
+  accent-color: #31d4ff;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.progress-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .action-btn.accent {
   background: linear-gradient(130deg, #17be79, #22daa4);
 }

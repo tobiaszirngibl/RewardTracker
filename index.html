@@ -88,7 +88,7 @@
         <section class="card" aria-labelledby="overviewTitle">
           <div class="section-heading">
             <h2 id="overviewTitle">Aktivitäten nach Kategorie</h2>
-            <small>„Erledigt“ = Reward + Task wird entfernt.</small>
+            <small>Slider für Teilfortschritt (z. B. 3/10) mit anteiligem Reward.</small>
           </div>
           <div id="activityOverview" class="stack"></div>
         </section>
@@ -126,11 +126,15 @@
 
     <template id="activityItemTemplate">
       <article class="item-row fade-in">
-        <div>
+        <div class="item-content">
           <h3 class="item-title"></h3>
           <p class="item-meta"></p>
+          <div class="progress-wrap">
+            <input class="progress-slider" type="range" min="0" max="1" step="1" value="0" />
+            <span class="progress-label">0 / 0</span>
+          </div>
         </div>
-        <button class="accent action-btn">Erledigt ✅</button>
+        <button class="accent action-btn">Fortschritt buchen</button>
       </article>
     </template>
 
